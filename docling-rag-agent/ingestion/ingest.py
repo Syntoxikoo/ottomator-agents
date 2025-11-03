@@ -5,15 +5,14 @@ Main ingestion script for processing markdown documents into vector DB and knowl
 import os
 import asyncio
 import logging
-import json
 import glob
-from pathlib import Path
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 import argparse
 
-import asyncpg
 from dotenv import load_dotenv
+
+from supabase import create_client, Client
 
 from .chunker import ChunkingConfig, create_chunker, DocumentChunk
 from .embedder import create_embedder
@@ -26,6 +25,7 @@ except ImportError:
     # For direct execution or testing
     import sys
     import os
+
     sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from utils.db_utils import initialize_database, close_database, db_pool
     from utils.models import IngestionConfig, IngestionResult
@@ -38,12 +38,12 @@ logger = logging.getLogger(__name__)
 
 class DocumentIngestionPipeline:
     """Pipeline for ingesting documents into vector DB and knowledge graph."""
-    
+
     def __init__(
         self,
         config: IngestionConfig,
         documents_folder: str = "documents",
-        clean_before_ingest: bool = True
+        clean_before_ingest: bool = True,
     ):
         """
         Initialize ingestion pipeline.
@@ -56,59 +56,58 @@ class DocumentIngestionPipeline:
         self.config = config
         self.documents_folder = documents_folder
         self.clean_before_ingest = clean_before_ingest
-        
+
         # Initialize components
         self.chunker_config = ChunkingConfig(
             chunk_size=config.chunk_size,
             chunk_overlap=config.chunk_overlap,
             max_chunk_size=config.max_chunk_size,
-            use_semantic_splitting=config.use_semantic_chunking
+            use_semantic_splitting=config.use_semantic_chunking,
         )
-        
+
         self.chunker = create_chunker(self.chunker_config)
         self.embedder = create_embedder()
-        
+
         self._initialized = False
-    
+
     async def initialize(self):
         """Initialize database connections."""
         if self._initialized:
             return
-        
+
         logger.info("Initializing ingestion pipeline...")
-        
+
         # Initialize database connections
         await initialize_database()
-        
+
         self._initialized = True
         logger.info("Ingestion pipeline initialized")
-    
+
     async def close(self):
         """Close database connections."""
         if self._initialized:
             await close_database()
             self._initialized = False
-    
+
     async def ingest_documents(
-        self,
-        progress_callback: Optional[callable] = None
+        self, progress_callback: Optional[callable] = None
     ) -> List[IngestionResult]:
         """
         Ingest all documents from the documents folder.
-        
+
         Args:
             progress_callback: Optional callback for progress updates
-        
+
         Returns:
             List of ingestion results
         """
         if not self._initialized:
             await self.initialize()
-        
+
         # Clean existing data if requested
         if self.clean_before_ingest:
             await self._clean_databases()
-        
+
         # Find all supported document files
         document_files = self._find_document_files()
 
@@ -116,40 +115,90 @@ class DocumentIngestionPipeline:
             logger.warning(f"No supported document files found in {self.documents_folder}")
             return []
 
-        logger.info(f"Found {len(document_files)} document files to process")
+        logger.info("=" * 80)
+        logger.info(f"STARTING INGESTION: {len(document_files)} document files found")
+        logger.info("=" * 80)
+
+        # Log file list
+        for i, file_path in enumerate(document_files, 1):
+            file_size = os.path.getsize(file_path) / (1024 * 1024)
+            logger.info(f"  {i}. {os.path.basename(file_path)} ({file_size:.2f} MB)")
+        logger.info("=" * 80)
 
         results = []
+        successful = 0
+        failed = 0
 
         for i, file_path in enumerate(document_files):
-            try:
-                logger.info(f"Processing file {i+1}/{len(document_files)}: {file_path}")
+            logger.info("")
+            logger.info("=" * 80)
+            logger.info(f"PROCESSING FILE {i+1}/{len(document_files)}")
+            logger.info(f"File: {os.path.basename(file_path)}")
+            logger.info(f"Path: {file_path}")
+            logger.info("=" * 80)
 
+            try:
                 result = await self._ingest_single_document(file_path)
                 results.append(result)
 
+                if result.errors:
+                    failed += 1
+                    logger.error(f"❌ FAILED: {os.path.basename(file_path)}")
+                    for error in result.errors:
+                        logger.error(f"   Error: {error}")
+                else:
+                    successful += 1
+                    logger.info(f"✅ SUCCESS: {os.path.basename(file_path)}")
+                    logger.info(f"   Document ID: {result.document_id}")
+                    logger.info(f"   Chunks created: {result.chunks_created}")
+                    logger.info(f"   Processing time: {result.processing_time_ms/1000:.1f}s")
+
                 if progress_callback:
                     progress_callback(i + 1, len(document_files))
-                
+
+                # Log running totals
+                logger.info("")
+                logger.info(
+                    f"Progress: {i+1}/{len(document_files)} files | ✅ {successful} successful | ❌ {failed} failed"
+                )
+                logger.info("=" * 80)
+
             except Exception as e:
-                logger.error(f"Failed to process {file_path}: {e}")
-                results.append(IngestionResult(
-                    document_id="",
-                    title=os.path.basename(file_path),
-                    chunks_created=0,
-                    entities_extracted=0,
-                    relationships_created=0,
-                    processing_time_ms=0,
-                    errors=[str(e)]
-                ))
-        
-        # Log summary
+                failed += 1
+                logger.error(f"❌ EXCEPTION while processing {file_path}: {e}", exc_info=True)
+                results.append(
+                    IngestionResult(
+                        document_id="",
+                        title=os.path.basename(file_path),
+                        chunks_created=0,
+                        entities_extracted=0,
+                        relationships_created=0,
+                        processing_time_ms=0,
+                        errors=[str(e)],
+                    )
+                )
+                logger.info(
+                    f"Progress: {i+1}/{len(document_files)} files | ✅ {successful} successful | ❌ {failed} failed"
+                )
+                logger.info("=" * 80)
+
+        # Log final summary
         total_chunks = sum(r.chunks_created for r in results)
         total_errors = sum(len(r.errors) for r in results)
-        
-        logger.info(f"Ingestion complete: {len(results)} documents, {total_chunks} chunks, {total_errors} errors")
-        
+
+        logger.info("")
+        logger.info("=" * 80)
+        logger.info("INGESTION COMPLETE - FINAL SUMMARY")
+        logger.info("=" * 80)
+        logger.info(f"Total files processed: {len(results)}")
+        logger.info(f"Successful: {successful}")
+        logger.info(f"Failed: {failed}")
+        logger.info(f"Total chunks created: {total_chunks}")
+        logger.info(f"Total errors: {total_errors}")
+        logger.info("=" * 80)
+
         return results
-    
+
     async def _ingest_single_document(self, file_path: str) -> IngestionResult:
         """
         Ingest a single document.
@@ -162,27 +211,56 @@ class DocumentIngestionPipeline:
         """
         start_time = datetime.now()
 
-        # Read document (returns tuple: content, docling_doc)
-        document_content, docling_doc = self._read_document(file_path)
-        document_title = self._extract_title(document_content, file_path)
-        document_source = os.path.relpath(file_path, self.documents_folder)
+        try:
+            # Read document (returns tuple: content, docling_doc)
+            logger.info("Step 1/5: Reading and converting document...")
+            document_content, docling_doc = self._read_document(file_path)
+            document_title = self._extract_title(document_content, file_path)
+            document_source = os.path.relpath(file_path, self.documents_folder)
 
-        # Extract metadata from content
-        document_metadata = self._extract_document_metadata(document_content, file_path)
+            # Extract metadata from content
+            document_metadata = self._extract_document_metadata(document_content, file_path)
 
-        logger.info(f"Processing document: {document_title}")
+            logger.info(f"Document title: {document_title}")
+            logger.info(f"Content length: {len(document_content)} characters")
+        except Exception as e:
+            logger.error(f"❌ Step 1 FAILED - Document conversion error: {e}", exc_info=True)
+            return IngestionResult(
+                document_id="",
+                title=os.path.basename(file_path),
+                chunks_created=0,
+                entities_extracted=0,
+                relationships_created=0,
+                processing_time_ms=(datetime.now() - start_time).total_seconds() * 1000,
+                errors=[f"Document conversion failed: {str(e)}"],
+            )
 
-        # Chunk the document - pass DoclingDocument for HybridChunker
-        chunks = await self.chunker.chunk_document(
-            content=document_content,
-            title=document_title,
-            source=document_source,
-            metadata=document_metadata,
-            docling_doc=docling_doc  # Pass DoclingDocument for HybridChunker
-        )
-        
-        if not chunks:
-            logger.warning(f"No chunks created for {document_title}")
+        try:
+            # Chunk the document - pass DoclingDocument for HybridChunker
+            logger.info("Step 2/5: Chunking document...")
+            chunks = await self.chunker.chunk_document(
+                content=document_content,
+                title=document_title,
+                source=document_source,
+                metadata=document_metadata,
+                docling_doc=docling_doc,  # Pass DoclingDocument for HybridChunker
+            )
+
+            if not chunks:
+                logger.warning(f"No chunks created for {document_title}")
+                return IngestionResult(
+                    document_id="",
+                    title=document_title,
+                    chunks_created=0,
+                    entities_extracted=0,
+                    relationships_created=0,
+                    processing_time_ms=(datetime.now() - start_time).total_seconds() * 1000,
+                    errors=["No chunks created"],
+                )
+
+            logger.info(f"✓ Created {len(chunks)} chunks")
+        except Exception as e:
+            logger.error(f"❌ Step 2 FAILED - Chunking error: {e}", exc_info=True)
             return IngestionResult(
                 document_id="",
                 title=document_title,
@@ -190,36 +268,58 @@ class DocumentIngestionPipeline:
                 entities_extracted=0,
                 relationships_created=0,
                 processing_time_ms=(datetime.now() - start_time).total_seconds() * 1000,
-                errors=["No chunks created"]
+                errors=[f"Chunking failed: {str(e)}"],
             )
-        
-        logger.info(f"Created {len(chunks)} chunks")
-        
+
         # Entity extraction removed (graph-related functionality)
         entities_extracted = 0
-        
-        # Generate embeddings
-        embedded_chunks = await self.embedder.embed_chunks(chunks)
-        logger.info(f"Generated embeddings for {len(embedded_chunks)} chunks")
-        
-        # Save to PostgreSQL
-        document_id = await self._save_to_postgres(
-            document_title,
-            document_source,
-            document_content,
-            embedded_chunks,
-            document_metadata
-        )
-        
-        logger.info(f"Saved document to PostgreSQL with ID: {document_id}")
-        
+
+        try:
+            # Generate embeddings
+            logger.info("Step 3/5: Generating embeddings...")
+            logger.info(f"About to generate embeddings for {len(chunks)} chunks...")
+            embedded_chunks = await self.embedder.embed_chunks(chunks)
+            logger.info(f"✓ Generated embeddings for {len(embedded_chunks)} chunks")
+        except Exception as e:
+            logger.error(f"❌ Step 3 FAILED - Embedding generation error: {e}", exc_info=True)
+            return IngestionResult(
+                document_id="",
+                title=document_title,
+                chunks_created=len(chunks),
+                entities_extracted=0,
+                relationships_created=0,
+                processing_time_ms=(datetime.now() - start_time).total_seconds() * 1000,
+                errors=[f"Embedding generation failed: {str(e)}"],
+            )
+
+        try:
+            # Save to PostgreSQL
+            logger.info("Step 4/5: Saving to database...")
+            document_id = await self._save_to_postgres(
+                document_title, document_source, document_content, embedded_chunks, document_metadata
+            )
+
+            logger.info(f"✓ Saved document to database with ID: {document_id}")
+            logger.info("Step 5/5: Complete!")
+        except Exception as e:
+            logger.error(f"❌ Step 4 FAILED - Database save error: {e}", exc_info=True)
+            return IngestionResult(
+                document_id="",
+                title=document_title,
+                chunks_created=len(chunks),
+                entities_extracted=0,
+                relationships_created=0,
+                processing_time_ms=(datetime.now() - start_time).total_seconds() * 1000,
+                errors=[f"Database save failed: {str(e)}"],
+            )
+
         # Knowledge graph functionality removed
         relationships_created = 0
         graph_errors = []
-        
+
         # Calculate processing time
         processing_time = (datetime.now() - start_time).total_seconds() * 1000
-        
+
         return IngestionResult(
             document_id=document_id,
             title=document_title,
@@ -227,9 +327,9 @@ class DocumentIngestionPipeline:
             entities_extracted=entities_extracted,
             relationships_created=relationships_created,
             processing_time_ms=processing_time,
-            errors=graph_errors
+            errors=graph_errors,
         )
-    
+
     def _find_document_files(self) -> List[str]:
         """Find all supported document files in the documents folder."""
         if not os.path.exists(self.documents_folder):
@@ -238,21 +338,32 @@ class DocumentIngestionPipeline:
 
         # Supported file patterns - Docling + text formats + audio
         patterns = [
-            "*.md", "*.markdown", "*.txt",  # Text formats
+            "*.md",
+            "*.markdown",
+            "*.txt",  # Text formats
             "*.pdf",  # PDF
-            "*.docx", "*.doc",  # Word
-            "*.pptx", "*.ppt",  # PowerPoint
-            "*.xlsx", "*.xls",  # Excel
-            "*.html", "*.htm",  # HTML
-            "*.mp3", "*.wav", "*.m4a", "*.flac",  # Audio formats
+            "*.docx",
+            "*.doc",  # Word
+            "*.pptx",
+            "*.ppt",  # PowerPoint
+            "*.xlsx",
+            "*.xls",  # Excel
+            "*.html",
+            "*.htm",  # HTML
+            "*.mp3",
+            "*.wav",
+            "*.m4a",
+            "*.flac",  # Audio formats
         ]
         files = []
 
         for pattern in patterns:
-            files.extend(glob.glob(os.path.join(self.documents_folder, "**", pattern), recursive=True))
+            files.extend(
+                glob.glob(os.path.join(self.documents_folder, "**", pattern), recursive=True)
+            )
 
         return sorted(files)
-    
+
     def _read_document(self, file_path: str) -> tuple[str, Optional[Any]]:
         """
         Read document content from file - supports multiple formats via Docling.
@@ -264,26 +375,84 @@ class DocumentIngestionPipeline:
         file_ext = os.path.splitext(file_path)[1].lower()
 
         # Audio formats - transcribe with Whisper ASR
-        audio_formats = ['.mp3', '.wav', '.m4a', '.flac']
+        audio_formats = [".mp3", ".wav", ".m4a", ".flac"]
         if file_ext in audio_formats:
             content = self._transcribe_audio(file_path)
             return (content, None)  # No DoclingDocument for audio
 
         # Docling-supported formats (convert to markdown)
-        docling_formats = ['.pdf', '.docx', '.doc', '.pptx', '.ppt', '.xlsx', '.xls', '.html', '.htm']
+        docling_formats = [
+            ".pdf",
+            ".docx",
+            ".doc",
+            ".pptx",
+            ".ppt",
+            ".xlsx",
+            ".xls",
+            ".html",
+            ".htm",
+        ]
 
         if file_ext in docling_formats:
             try:
-                from docling.document_converter import DocumentConverter
+                from docling.document_converter import DocumentConverter, PdfFormatOption
+                from docling.datamodel.pipeline_options import PdfPipelineOptions
+                from docling.datamodel.base_models import InputFormat
+                from docling.datamodel.settings import settings
 
-                logger.info(f"Converting {file_ext} file using Docling: {os.path.basename(file_path)}")
+                logger.info(
+                    f"Converting {file_ext} file using Docling with formula & code enrichment: {os.path.basename(file_path)}"
+                )
+                logger.info(f"File path: {file_path}")
+                logger.info(f"File size: {os.path.getsize(file_path) / (1024*1024):.2f} MB")
 
-                converter = DocumentConverter()
+                # Configure pipeline with formula and code enrichment
+                pipeline_options = PdfPipelineOptions()
+                pipeline_options.do_formula_enrichment = True  # Extract LaTeX formulas
+                pipeline_options.do_code_enrichment = (
+                    True  # Parse code blocks with language detection
+                )
+
+                # Enable MPS (Metal Performance Shaders) acceleration for Mac GPU
+                try:
+                    import torch
+
+                    if torch.backends.mps.is_available():
+                        logger.info("MPS (Mac GPU) acceleration is available and will be used")
+                        settings.debug.profile_pipeline_timings = True  # Enable timing logs
+                    else:
+                        logger.info("MPS not available, using CPU")
+                except Exception as e:
+                    logger.warning(f"Could not check MPS availability: {e}")
+
+                # Create converter with enrichment options
+                logger.info("Initializing document converter...")
+                converter = DocumentConverter(
+                    format_options={
+                        InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)
+                    }
+                )
+
+                logger.info(
+                    "Starting document conversion (this may take several minutes for large PDFs with formulas)..."
+                )
+                import time
+
+                start_time = time.time()
                 result = converter.convert(file_path)
+                conversion_time = time.time() - start_time
+                logger.info(
+                    f"Conversion completed in {conversion_time:.1f} seconds ({conversion_time/60:.1f} minutes)"
+                )
 
                 # Export to markdown for consistent processing
+                # The formulas will now include LaTeX representation
+                logger.info("Exporting to markdown...")
                 markdown_content = result.document.export_to_markdown()
-                logger.info(f"Successfully converted {os.path.basename(file_path)} to markdown")
+                logger.info(
+                    f"Successfully converted {os.path.basename(file_path)} to markdown with formulas and code"
+                )
+                logger.info(f"Markdown content size: {len(markdown_content)} characters")
 
                 # Return both markdown and DoclingDocument for HybridChunker
                 return (markdown_content, result.document)
@@ -293,7 +462,7 @@ class DocumentIngestionPipeline:
                 # Fall back to raw text if Docling fails
                 logger.warning(f"Falling back to raw text extraction for {file_path}")
                 try:
-                    with open(file_path, 'r', encoding='utf-8') as f:
+                    with open(file_path, "r", encoding="utf-8") as f:
                         return (f.read(), None)
                 except:
                     return (f"[Error: Could not read file {os.path.basename(file_path)}]", None)
@@ -301,11 +470,11 @@ class DocumentIngestionPipeline:
         # Text-based formats (read directly)
         else:
             try:
-                with open(file_path, 'r', encoding='utf-8') as f:
+                with open(file_path, "r", encoding="utf-8") as f:
                     return (f.read(), None)
             except UnicodeDecodeError:
                 # Try with different encoding
-                with open(file_path, 'r', encoding='latin-1') as f:
+                with open(file_path, "r", encoding="latin-1") as f:
                     return (f.read(), None)
 
     def _transcribe_audio(self, file_path: str) -> str:
@@ -355,28 +524,29 @@ class DocumentIngestionPipeline:
     def _extract_title(self, content: str, file_path: str) -> str:
         """Extract title from document content or filename."""
         # Try to find markdown title
-        lines = content.split('\n')
+        lines = content.split("\n")
         for line in lines[:10]:  # Check first 10 lines
             line = line.strip()
-            if line.startswith('# '):
+            if line.startswith("# "):
                 return line[2:].strip()
-        
+
         # Fallback to filename
         return os.path.splitext(os.path.basename(file_path))[0]
-    
+
     def _extract_document_metadata(self, content: str, file_path: str) -> Dict[str, Any]:
         """Extract metadata from document content."""
         metadata = {
             "file_path": file_path,
             "file_size": len(content),
-            "ingestion_date": datetime.now().isoformat()
+            "ingestion_date": datetime.now().isoformat(),
         }
-        
+
         # Try to extract YAML frontmatter
-        if content.startswith('---'):
+        if content.startswith("---"):
             try:
                 import yaml
-                end_marker = content.find('\n---\n', 4)
+
+                end_marker = content.find("\n---\n", 4)
                 if end_marker != -1:
                     frontmatter = content[4:end_marker]
                     yaml_metadata = yaml.safe_load(frontmatter)
@@ -386,81 +556,94 @@ class DocumentIngestionPipeline:
                 logger.warning("PyYAML not installed, skipping frontmatter extraction")
             except Exception as e:
                 logger.warning(f"Failed to parse frontmatter: {e}")
-        
+
         # Extract some basic metadata from content
-        lines = content.split('\n')
-        metadata['line_count'] = len(lines)
-        metadata['word_count'] = len(content.split())
-        
+        lines = content.split("\n")
+        metadata["line_count"] = len(lines)
+        metadata["word_count"] = len(content.split())
+
         return metadata
-    
+
     async def _save_to_postgres(
         self,
         title: str,
         source: str,
         content: str,
         chunks: List[DocumentChunk],
-        metadata: Dict[str, Any]
+        metadata: Dict[str, Any],
     ) -> str:
-        """Save document and chunks to PostgreSQL."""
-        async with db_pool.acquire() as conn:
-            async with conn.transaction():
-                # Insert document
-                document_result = await conn.fetchrow(
-                    """
-                    INSERT INTO documents (title, source, content, metadata)
-                    VALUES ($1, $2, $3, $4)
-                    RETURNING id::text
-                    """,
-                    title,
-                    source,
-                    content,
-                    json.dumps(metadata)
+        """Save document and chunks to Supabase using REST API."""
+        async with db_pool.acquire() as client:
+            # Insert document
+            document_result = (
+                client.table("documents")
+                .insert(
+                    {
+                        "title": title,
+                        "source": source,
+                        "content": content,
+                        "metadata": metadata,  # Already a dict, no need to json.dumps
+                    }
                 )
-                
-                document_id = document_result["id"]
-                
-                # Insert chunks
-                for chunk in chunks:
-                    # Convert embedding to PostgreSQL vector string format
-                    embedding_data = None
-                    if hasattr(chunk, 'embedding') and chunk.embedding:
-                        # PostgreSQL vector format: '[1.0,2.0,3.0]' (no spaces after commas)
-                        embedding_data = '[' + ','.join(map(str, chunk.embedding)) + ']'
-                    
-                    await conn.execute(
-                        """
-                        INSERT INTO chunks (document_id, content, embedding, chunk_index, metadata, token_count)
-                        VALUES ($1::uuid, $2, $3::vector, $4, $5, $6)
-                        """,
-                        document_id,
-                        chunk.content,
-                        embedding_data,
-                        chunk.index,
-                        json.dumps(chunk.metadata),
-                        chunk.token_count
-                    )
-                
-                return document_id
-    
+                .execute()
+            )
+
+            if not document_result.data:
+                raise Exception("Failed to insert document")
+
+            document_id = document_result.data[0]["id"]
+
+            # Insert chunks in batches for better performance
+            chunk_data = []
+            for chunk in chunks:
+                chunk_dict = {
+                    "document_id": document_id,
+                    "content": chunk.content,
+                    "embedding": chunk.embedding if hasattr(chunk, "embedding") else None,
+                    "chunk_index": chunk.index,
+                    "metadata": chunk.metadata,  # Already a dict
+                    "token_count": chunk.token_count,
+                }
+                chunk_data.append(chunk_dict)
+
+            # Insert chunks in batches of 100
+            batch_size = 100
+            for i in range(0, len(chunk_data), batch_size):
+                batch = chunk_data[i : i + batch_size]
+                client.table("chunks").insert(batch).execute()
+
+            return document_id
+
     async def _clean_databases(self):
         """Clean existing data from databases."""
         logger.warning("Cleaning existing data from databases...")
-        
-        # Clean PostgreSQL
-        async with db_pool.acquire() as conn:
-            async with conn.transaction():
-                await conn.execute("DELETE FROM chunks")
-                await conn.execute("DELETE FROM documents")
-        
-        logger.info("Cleaned PostgreSQL database")
+
+        # Clean using Supabase REST API
+        async with db_pool.acquire() as client:
+            # Delete all chunks first (due to foreign key constraint)
+            client.table("chunks").delete().neq(
+                "id", "00000000-0000-0000-0000-000000000000"
+            ).execute()
+            # Delete all documents
+            client.table("documents").delete().neq(
+                "id", "00000000-0000-0000-0000-000000000000"
+            ).execute()
+
+        logger.info("Cleaned Supabase database")
+
 
 async def main():
     """Main function for running ingestion."""
     parser = argparse.ArgumentParser(description="Ingest documents into vector DB")
     parser.add_argument("--documents", "-d", default="documents", help="Documents folder path")
-    parser.add_argument("--no-clean", action="store_true", help="Skip cleaning existing data before ingestion (default: cleans automatically)")
-    parser.add_argument("--chunk-size", type=int, default=1000, help="Chunk size for splitting documents")
+    parser.add_argument(
+        "--no-clean",
+        action="store_true",
+        help="Skip cleaning existing data before ingestion (default: cleans automatically)",
+    )
+    parser.add_argument(
+        "--chunk-size", type=int, default=1000, help="Chunk size for splitting documents"
+    )
     parser.add_argument("--chunk-overlap", type=int, default=200, help="Chunk overlap size")
     parser.add_argument("--no-semantic", action="store_true", help="Disable semantic chunking")
     # Graph-related arguments removed
@@ -471,55 +654,54 @@ async def main():
     # Configure logging
     log_level = logging.DEBUG if args.verbose else logging.INFO
     logging.basicConfig(
-        level=log_level,
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        level=log_level, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
     )
 
     # Create ingestion configuration
     config = IngestionConfig(
         chunk_size=args.chunk_size,
         chunk_overlap=args.chunk_overlap,
-        use_semantic_chunking=not args.no_semantic
+        use_semantic_chunking=not args.no_semantic,
     )
 
     # Create and run pipeline - clean by default unless --no-clean is specified
     pipeline = DocumentIngestionPipeline(
         config=config,
         documents_folder=args.documents,
-        clean_before_ingest=not args.no_clean  # Clean by default
+        clean_before_ingest=not args.no_clean,  # Clean by default
     )
-    
+
     def progress_callback(current: int, total: int):
         print(f"Progress: {current}/{total} documents processed")
-    
+
     try:
         start_time = datetime.now()
-        
+
         results = await pipeline.ingest_documents(progress_callback)
-        
+
         end_time = datetime.now()
         total_time = (end_time - start_time).total_seconds()
-        
+
         # Print summary
-        print("\n" + "="*50)
+        print("\n" + "=" * 50)
         print("INGESTION SUMMARY")
-        print("="*50)
+        print("=" * 50)
         print(f"Documents processed: {len(results)}")
         print(f"Total chunks created: {sum(r.chunks_created for r in results)}")
         # Graph-related stats removed
         print(f"Total errors: {sum(len(r.errors) for r in results)}")
         print(f"Total processing time: {total_time:.2f} seconds")
         print()
-        
+
         # Print individual results
         for result in results:
             status = "✓" if not result.errors else "✗"
             print(f"{status} {result.title}: {result.chunks_created} chunks")
-            
+
             if result.errors:
                 for error in result.errors:
                     print(f"  Error: {error}")
-        
+
     except KeyboardInterrupt:
         print("\nIngestion interrupted by user")
     except Exception as e:

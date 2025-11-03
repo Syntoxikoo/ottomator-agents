@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/eliotcolas/Library/CloudStorage/OneDrive-Personnel/Vault/projet_perso/ottomator-agents/docling-rag-agent/test_small_file.py", line 10, in <module>
+    from ingestion.ingest import DocumentIngestionPipeline, IngestionConfig
+  File "/Users/eliotcolas/Library/CloudStorage/OneDrive-Personnel/Vault/projet_perso/ottomator-agents/docling-rag-agent/ingestion/ingest.py", line 15, in <module>
+    from supabase import create_client, Client
+ImportError: cannot import name 'create_client' from 'supabase' (unknown location)

@@ -1,0 +1,384 @@
+025-11-02 23:06:18,395 - ingestion.chunker - INFO - Initializing tokenizer: sentence-transformers/all-MiniLM-L6-v2
+2025-11-02 23:06:18,397 - urllib3.connectionpool - DEBUG - Starting new HTTPS connection (1): huggingface.co:443
+2025-11-02 23:06:18,582 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "HEAD /sentence-transformers/all-MiniLM-L6-v2/resolve/main/tokenizer_config.json HTTP/1.1" 307 0
+2025-11-02 23:06:18,598 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "HEAD /api/resolve-cache/models/sentence-transformers/all-MiniLM-L6-v2/c9745ed1d9f207416be6d2e6f8de32d1f16199bf/tokenizer_config.json HTTP/1.1" 200 0
+2025-11-02 23:06:18,720 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "GET /api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates?recursive=False&expand=False HTTP/1.1" 404 64
+2025-11-02 23:06:18,741 - ingestion.chunker - INFO - HybridChunker initialized (max_tokens=512)
+2025-11-02 23:06:18,741 - __main__ - INFO - Starting acoustics document ingestion...
+2025-11-02 23:06:18,741 - __main__ - INFO - Configuration: chunk_size=1000, overlap=200, semantic_chunking=True
+2025-11-02 23:06:18,741 - __main__ - WARNING - Will clean existing data before ingestion
+2025-11-02 23:06:18,741 - ingestion.ingest - INFO - Initializing ingestion pipeline...
+2025-11-02 23:06:18,756 - utils.db_utils - INFO - Supabase client initialized for https://dqribozyjcgdxaeafhbu.supabase.co
+2025-11-02 23:06:18,756 - ingestion.ingest - INFO - Ingestion pipeline initialized
+2025-11-02 23:06:18,756 - ingestion.ingest - WARNING - Cleaning existing data from databases...
+2025-11-02 23:06:18,770 - httpcore.connection - DEBUG - connect_tcp.started host='dqribozyjcgdxaeafhbu.supabase.co' port=443 local_address=None timeout=120 socket_options=None
+2025-11-02 23:06:18,778 - httpcore.connection - DEBUG - connect_tcp.complete return_value=<httpcore._backends.sync.SyncStream object at 0x169ff5d30>
+2025-11-02 23:06:18,778 - httpcore.connection - DEBUG - start_tls.started ssl_context=<ssl.SSLContext object at 0x169f31c70> server_hostname='dqribozyjcgdxaeafhbu.supabase.co' timeout=120
+2025-11-02 23:06:18,790 - httpcore.connection - DEBUG - start_tls.complete return_value=<httpcore._backends.sync.SyncStream object at 0x169fad810>
+2025-11-02 23:06:18,790 - httpcore.http2 - DEBUG - send_connection_init.started request=<Request [b'DELETE']>
+2025-11-02 23:06:18,790 - httpcore.http2 - DEBUG - send_connection_init.complete
+2025-11-02 23:06:18,790 - httpcore.http2 - DEBUG - send_request_headers.started request=<Request [b'DELETE']> stream_id=1
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Adding (b':method', b'DELETE') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 2 with 6 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 6 with 7 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Adding (b':authority', b'dqribozyjcgdxaeafhbu.supabase.co') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 1 with 6 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 23 with 7 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Adding (b':scheme', b'https') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 7 with 7 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Adding (b':path', b'/rest/v1/chunks?id=neq.00000000-0000-0000-0000-000000000000') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 4 with 6 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 41 with 7 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Adding (b'accept', b'*/*') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 19 with 6 bits
+2025-11-02 23:06:18,790 - hpack.hpack - DEBUG - Encoding 3 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'accept-encoding', b'gzip, deflate, br') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 16 with 6 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 13 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'user-agent', b'python-httpx/0.28.1') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 58 with 6 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 14 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'prefer', b'return=representation') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 5 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 15 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'x-client-info', b'supabase-py/2.23.0') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 10 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 13 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'apikey', b'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcmlib3p5amNnZHhhZWFmaGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE3NzA5MTYsImV4cCI6MjA3NzM0NjkxNn0.2FZS2N8znXuL3EEv30inUdz40pnJQj-oQd7EeU-26fw') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 5 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 166 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'authorization', b'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcmlib3p5amNnZHhhZWFmaGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE3NzA5MTYsImV4cCI6MjA3NzM0NjkxNn0.2FZS2N8znXuL3EEv30inUdz40pnJQj-oQd7EeU-26fw') to the header table, sensitive:True, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 23 with 4 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 171 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'accept-profile', b'public') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 10 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 5 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'content-profile', b'public') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 11 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 5 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'content-length', b'2') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 28 with 6 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 1 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Adding (b'content-type', b'application/json') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 31 with 6 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoding 11 with 7 bits
+2025-11-02 23:06:18,791 - hpack.hpack - DEBUG - Encoded header block to b"B\x86\xbf\x83>\r\xf8?A\x97\x93\xb5\x86\x8c\xfe\xfdt$\xd2y\x19G,\xf1\xda\xba-\xacq\x8d\x05\\\x87\x87D\xa9b\xc2\xa1,w\x0b\x04\x9e\xda\xba\xa3\xfc4\x90T^\xcb\x80\x00\x00\x00\x00,\x00\x00\x0b\x00\x00\x02\xc0\x00\x00\xb0\x00\x00\x00\x00\x00\x00\x00\x7fS\x83\xf9c\xe7P\x8d\x9b\xd9\xab\xfaRB\xcb@\xd2_\xa5#\xb3z\x8e\xaf\xd2g=KN\x94\xd7\xe5\x80.'\x97\x0f@\x85\xae\xc2\xca[?\x8f\xb0\xa9\xb6\xca\xa0\xb0\xb5\xd8T\x16\xa4\x8d&=_@\x8a\xf2\xb1(1jJ\xc6\xaaS\xff\x8dE\xb5\x8e1\xa0\xabW\xe9\x81.&W\x07@\x85\x1df\xea__\xff'/\xac\xb3\xc7\x88\x86\xd4l\xb98{\xc8\x1d&\xc8\x8c\x95ml\x97\xb29\x93\xad\x7f\x9coe}r\xfa\xcbY\x19\xd0mF\xcb\xeeO\xcb\xb3\xf3\xa7\x0f\xbf\xdd\xd9\x11\x92\xac\xb4~\x9b#\x99)\xdb\xe4\x94\xd0h\xd9\xad\xb1\xd3\xa6\xaf\xdcs\xcf\xfb\xcb\r#\xc5\x949\r\xe0\xc4\xa5\xf4~\xee\xc8\xe6Jp\xdb\x18\x9a6{\xd9k\xe7\xf9\xb0\xda\xba`gOL\x0c\xe9\xf7\x0bz7\xf3FJx\xb4K\xd9\x1c\xd1\xd2\x16t\xfb\xd0\r=:\xf9\xd3P\x17\x16\x1f\xdd\xc2\xd2\xf7\xba\xbf-\xce\xce\x0c\x1d\xd9\x01\xaa\xe1'\xb6\x81]YvtX\xfb$w\x01x,'%\xf1\x1f\x08\xff,\xbaQ\xd8[\x14/\xac\xb3\xc7\x88\x86\xd4l\xb98{\xc8\x1d&\xc8\x8c\x95ml\x97\xb29\x93\xad\x7f\x9coe}r\xfa\xcbY\x19\xd0mF\xcb\xeeO\xcb\xb3\xf3\xa7\x0f\xbf\xdd\xd9\x11\x92\xac\xb4~\x9b#\x99)\xdb\xe4\x94\xd0h\xd9\xad\xb1\xd3\xa6\xaf\xdcs\xcf\xfb\xcb\r#\xc5\x949\r\xe0\xc4\xa5\xf4~\xee\xc8\xe6Jp\xdb\x18\x9a6{\xd9k\xe7\xf9\xb0\xda\xba`gOL\x0c\xe9\xf7\x0bz7\xf3FJx\xb4K\xd9\x1c\xd1\xd2\x16t\xfb\xd0\r=:\xf9\xd3P\x17\x16\x1f\xdd\xc2\xd2\xf7\xba\xbf-\xce\xce\x0c\x1d\xd9\x01\xaa\xe1'\xb6\x81]YvtX\xfb$w\x01x,'%\xf1@\x8a\x19\x08Z\xd2\xb5v\x1eSP_\x85\xae\xd8\xe81?@\x8b!\xeaIjJ\xd5\xd8yMA\x7f\x85\xae\xd8\xe81?\\\x81\x17_\x8b\x1du\xd0b\r&=LtA\xea"
+2025-11-02 23:06:18,791 - httpcore.http2 - DEBUG - send_request_headers.complete
+2025-11-02 23:06:18,791 - httpcore.http2 - DEBUG - send_request_body.started request=<Request [b'DELETE']> stream_id=1
+2025-11-02 23:06:18,791 - httpcore.http2 - DEBUG - send_request_body.complete
+2025-11-02 23:06:18,791 - httpcore.http2 - DEBUG - receive_response_headers.started request=<Request [b'DELETE']> stream_id=1
+2025-11-02 23:06:18,797 - httpcore.http2 - DEBUG - receive_remote_settings.started
+2025-11-02 23:06:18,798 - httpcore.http2 - DEBUG - receive_remote_settings.complete return_value=<RemoteSettingsChanged changed_settings:{ChangedSetting(setting=3, original_value=None, new_value=100), ChangedSetting(setting=4, original_value=65535, new_value=65536), ChangedSetting(setting=5, original_value=16384, new_value=16777215)}>
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoding b'?\xe1\x1f\x88a\x96\xddm_J\x00Ji?u\x04\x016\xa0\x85p\x0e\\\x0b\xeab\xd1\xbf_\x96\x1du\xd0b\r&=LtA\xea\xfbP\x93\x8e\xc4\x150Z\x99V{v\x87%\x07\xb6Ih\x1d\x85^\x03*/*@\x85$\xabX?_\x8f}\xf7\x9c\x94\x0c\xbb\x1co\xc6\x17\xa3\n\xd7\xb5\xe3@\x8a$\xab\x10d\x9c\xab!#M\xa8\x86\xbf\xcfL:2^Z\x83\x9b\xd9\xabx\xa0\xa4~V\x1c\xc5\x81\x90\xb6\xcb\x80\x00>\xd45D\xa2\xd9\x0b\xba\xd8\xef\x9e\x91\x9a\xa4}\xa9]\x85\xa0\xe3\x93{\x8b\x84\x84-i[\x05D<\x86\xaao@\x8b!\xeaIjJ\xd5\xd8yMA\x7f\x85\xae\xd8\xe81?@\x8d\xae\xc2\xca[\x0bQ\n\xb0\xeb\xae\x83\x16O\x8f\xb0\xa9\xb6\xca\xa0\xb0\xb5\xd8T\x16\xa4\x8d&=_@\x8dDkL4\x97\xc0\xfd-\xdc\xb6 \xc7\xab\x011@\x8aDkWa\xfa\x14\x89Z\xc2\xcb\x8f\x93\xb5\x86\x8c\xfe\xfdt$\xd2y\x19G,\xf1\xdb@\x8aDkX^\xd6\x95\tX\xd2\x7f\x9a\x00_\x1bN?\x1a\xcd\x96A\xac\xe8\xdeqh\xc2B\xac1\x81\xb1=\x1bd\x90\x0f\xff@\x90\xf2\xb1\x0fRKRVO\xaa\xca\xb1\xebI\x8fR?\x85\xa8\xe8\xa8\xd2\xcb@\x8f\xf2\xb1j\xee\x7fK\r)-5\xa5b\x1e\xda\x93\x011@\x95\xf2\xb1j\xee\x7fK[Z\x13aGJ\xc8-\x9d\xccB\xac\x93R_\x0257w\xffY\x8a"K\x14t\xc0\x9e}\x97\xfc\xef\xc1\xde\x18p~\xe3\xe7]\xde\xd9f\xdc\x8f\x1b\x9c\xd9_\x08P\xbe.\x17i\x05\xf4\xc9\xef%y\x10\xb0]pA\x10B\xeb\xeb\x05p.\x15\xc2\xb5=\x87\xdf/\xa4\xc7\x97\x18\xe6\xad\xa3\xfeq\xeb\xfa\xfb{\xb7w\xb3v\xcal\'\xe9\x1a{\xd7\xeeO\xcf\xdcOa\x85\x9f\x11\x07\x87\xef?\xcf\xcc\xe8\xbb\x88\x98(6\xea\xbf\x04A\xd3\xdf\x86\xfc\x02\xa6\xea;\xaf6\xbf\xd2\xea\xdb]tQ\xc2I\xf3z\xf5\xea\xeeh\xfbj\xef\xbfo\xe6\xad\xbc\xe1\xfbR\xb1\xa6x\x18\xfbP\xbek5\x85D\x1b\xad\xab\xe9@\tm\'\xee\xb0\x9bPB\xb8\xcb\x97\x02\xfa\x98\xb4o\xfbRC\xd23U\x02\xe8\xb6\xb1\xc64\x15r\x1f\xedLiMz\xaa\xa3\xd7\xda\x9b\x8aKl/\xda\x9b\x87Iw\x19%\x83I\xea/@\x85\x1d\tY\x1d\xc9\x90\x9d\x98?\x9b\x8d4\xcf\xf3\xf6\xa5#\x81\xe7\x1a\x00?'
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 4096, consumed 3 bytes
+2025-11-02 23:06:18,985 - hpack.table - DEBUG - Resizing header table to 4096 from 4096
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 8, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b':status', b'200'), consumed 1
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 33, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 22, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'date', b'Sun, 02 Nov 2025 22:06:19 GMT'), total consumed 24 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 31, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 22, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'content-type', b'application/json; charset=utf-8'), total consumed 24 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 54, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 7, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'server', b'cloudflare'), total consumed 9 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 30, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 3, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'content-range', <memory at 0x169cd6740>), total consumed 5 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 5, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 15, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'cf-ray', b'9986f037bb9b18b1-CPH'), total consumed 23 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 10, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 6, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'cf-cache-status', b'DYNAMIC'), total consumed 19 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 26, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 3, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'content-encoding', b'gzip'), total consumed 5 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 56, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 32, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), total consumed 34 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 59, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 11, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'vary', b'Accept-Encoding'), total consumed 13 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 11, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 5, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'content-profile', b'public'), total consumed 19 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 13, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 15, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'preference-applied', b'return=representation'), total consumed 31 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 13, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 1, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'sb-gateway-version', <memory at 0x169cd6680>), total consumed 17 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 10, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 15, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'sb-project-ref', b'dqribozyjcgdxaeafhbu'), total consumed 28 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 10, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 26, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'sb-request-id', b'019a469b-5eda-7a86-b1ce-aa0528b5cd09'), total consumed 39 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 16, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 5, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded (b'x-content-type-options', b'nosniff'), total consumed 24 bytes, indexed True
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 15, consumed 1 bytes
+2025-11-02 23:06:18,985 - hpack.hpack - DEBUG - Decoded 1, consumed 1 bytes
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded (b'x-envoy-attempt-count', <memory at 0x169cd68c0>), total consumed 19 bytes, indexed True
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded 21, consumed 1 bytes
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded 2, consumed 1 bytes
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded (b'x-envoy-upstream-service-time', <memory at 0x169cd6980>), total consumed 26 bytes, indexed True
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded 55, consumed 1 bytes
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded 216, consumed 2 bytes
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded (b'set-cookie', b'__cf_bm=tYq.XvU7UFEZHYpBqJgSswS6QpUAs.GUBm0DtdzIpIs-1762121179-1.0.1.1-mqavJytbJHagp4oXVkZ95SSvrSQmrcZc48yZIXZG8FA3w_1UZYXXLsBGcEliSnX2camvUTE2mBsv.gPZeORppllUdhKyyyBKbqOvTRXORYA; path=/; expires=Sun, 02-Nov-25 22:36:19 GMT; domain=.supabase.co; HttpOnly; Secure; SameSite=None'), total consumed 219 bytes, indexed True
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded 5, consumed 1 bytes
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded 16, consumed 1 bytes
+2025-11-02 23:06:18,986 - hpack.hpack - DEBUG - Decoded (b'alt-svc', b'h3=":443"; ma=86400'), total consumed 24 bytes, indexed True
+2025-11-02 23:06:18,986 - httpcore.http2 - DEBUG - receive_response_headers.complete return_value=(200, [(b'date', b'Sun, 02 Nov 2025 22:06:19 GMT'), (b'content-type', b'application/json; charset=utf-8'), (b'server', b'cloudflare'), (b'content-range', b'*/*'), (b'cf-ray', b'9986f037bb9b18b1-CPH'), (b'cf-cache-status', b'DYNAMIC'), (b'content-encoding', b'gzip'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Accept-Encoding'), (b'content-profile', b'public'), (b'preference-applied', b'return=representation'), (b'sb-gateway-version', b'1'), (b'sb-project-ref', b'dqribozyjcgdxaeafhbu'), (b'sb-request-id', b'019a469b-5eda-7a86-b1ce-aa0528b5cd09'), (b'x-content-type-options', b'nosniff'), (b'x-envoy-attempt-count', b'1'), (b'x-envoy-upstream-service-time', b'57'), (b'set-cookie', b'__cf_bm=tYq.XvU7UFEZHYpBqJgSswS6QpUAs.GUBm0DtdzIpIs-1762121179-1.0.1.1-mqavJytbJHagp4oXVkZ95SSvrSQmrcZc48yZIXZG8FA3w_1UZYXXLsBGcEliSnX2camvUTE2mBsv.gPZeORppllUdhKyyyBKbqOvTRXORYA; path=/; expires=Sun, 02-Nov-25 22:36:19 GMT; domain=.supabase.co; HttpOnly; Secure; SameSite=None'), (b'alt-svc', b'h3=":443"; ma=86400')])
+2025-11-02 23:06:18,986 - httpx - INFO - HTTP Request: DELETE https://dqribozyjcgdxaeafhbu.supabase.co/rest/v1/chunks?id=neq.00000000-0000-0000-0000-000000000000 "HTTP/2 200 OK"
+2025-11-02 23:06:18,986 - httpcore.http2 - DEBUG - receive_response_body.started request=<Request [b'DELETE']> stream_id=1
+2025-11-02 23:06:19,032 - httpcore.http2 - DEBUG - receive_response_body.complete
+2025-11-02 23:06:19,032 - httpcore.http2 - DEBUG - response_closed.started stream_id=1
+2025-11-02 23:06:19,032 - httpcore.http2 - DEBUG - response_closed.complete
+2025-11-02 23:06:19,033 - httpcore.http2 - DEBUG - send_request_headers.started request=<Request [b'DELETE']> stream_id=3
+2025-11-02 23:06:19,033 - hpack.hpack - DEBUG - Adding (b':method', b'DELETE') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,033 - hpack.hpack - DEBUG - Encoding 74 with 7 bits
+2025-11-02 23:06:19,033 - hpack.hpack - DEBUG - Adding (b':authority', b'dqribozyjcgdxaeafhbu.supabase.co') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,033 - hpack.hpack - DEBUG - Encoding 73 with 7 bits
+2025-11-02 23:06:19,033 - hpack.hpack - DEBUG - Adding (b':scheme', b'https') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,033 - hpack.hpack - DEBUG - Encoding 7 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b':path', b'/rest/v1/documents?id=neq.00000000-0000-0000-0000-000000000000') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 4 with 6 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 42 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'accept', b'*/*') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 72 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'accept-encoding', b'gzip, deflate, br') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 71 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'user-agent', b'python-httpx/0.28.1') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 70 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'prefer', b'return=representation') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 69 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'x-client-info', b'supabase-py/2.23.0') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 68 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'apikey', b'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcmlib3p5amNnZHhhZWFmaGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE3NzA5MTYsImV4cCI6MjA3NzM0NjkxNn0.2FZS2N8znXuL3EEv30inUdz40pnJQj-oQd7EeU-26fw') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 67 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'authorization', b'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcmlib3p5amNnZHhhZWFmaGJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE3NzA5MTYsImV4cCI6MjA3NzM0NjkxNn0.2FZS2N8znXuL3EEv30inUdz40pnJQj-oQd7EeU-26fw') to the header table, sensitive:True, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 23 with 4 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 171 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'accept-profile', b'public') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 66 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'content-profile', b'public') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 65 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'cookie', b'__cf_bm=tYq.XvU7UFEZHYpBqJgSswS6QpUAs.GUBm0DtdzIpIs-1762121179-1.0.1.1-mqavJytbJHagp4oXVkZ95SSvrSQmrcZc48yZIXZG8FA3w_1UZYXXLsBGcEliSnX2camvUTE2mBsv.gPZeORppllUdhKyyyBKbqOvTRXORYA') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 32 with 6 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 142 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'content-length', b'2') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 65 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Adding (b'content-type', b'application/json') to the header table, sensitive:False, huffman:True
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoding 64 with 7 bits
+2025-11-02 23:06:19,034 - hpack.hpack - DEBUG - Encoded header block to b'\xca\xc9\x87D\xaab\xc2\xa1,w\x0b\x12\x1c\x96\xd2Z\x92\x8f\xf0\xd2AQ{.\x00\x00\x00\x00\x00\xb0\x00\x00,\x00\x00\x0b\x00\x00\x02\xc0\x00\x00\x00\x00\x00\x00\x01\xc8\xc7\xc6\xc5\xc4\xc3\x1f\x08\xff,\xbaQ\xd8[\x14/\xac\xb3\xc7\x88\x86\xd4l\xb98{\xc8\x1d&\xc8\x8c\x95ml\x97\xb29\x93\xad\x7f\x9coe}r\xfa\xcbY\x19\xd0mF\xcb\xeeO\xcb\xb3\xf3\xa7\x0f\xbf\xdd\xd9\x11\x92\xac\xb4~\x9b#\x99)\xdb\xe4\x94\xd0h\xd9\xad\xb1\xd3\xa6\xaf\xdcs\xcf\xfb\xcb\r#\xc5\x949\r\xe0\xc4\xa5\xf4~\xee\xc8\xe6Jp\xdb\x18\x9a6{\xd9k\xe7\xf9\xb0\xda\xba`gOL\x0c\xe9\xf7\x0bz7\xf3FJx\xb4K\xd9\x1c\xd1\xd2\x16t\xfb\xd0\r=:\xf9\xd3P\x17\x16\x1f\xdd\xc2\xd2\xf7\xba\xbf-\xce\xce\x0c\x1d\xd9\x01\xaa\xe1\'\xb6\x81]YvtX\xfb$w\x01x,\'%\xf1\xc2\xc1`\xff\x0f\x8a"K\x14t\xc0\x9e}\x97\xfc\xef\xc1\xde\x18p~\xe3\xe7]\xde\xd9f\xdc\x8f\x1b\x9c\xd9_\x08P\xbe.\x17i\x05\xf4\xc9\xef%y\x10\xb0]pA\x10B\xeb\xeb\x05p.\x15\xc2\xb5=\x87\xdf/\xa4\xc7\x97\x18\xe6\xad\xa3\xfeq\xeb\xfa\xfb{\xb7w\xb3v\xcal\'\xe9\x1a{\xd7\xeeO\xcf\xdcOa\x85\x9f\x11\x07\x87\xef?\xcf\xcc\xe8\xbb\x88\x98(6\xea\xbf\x04A\xd3\xdf\x86\xfc\x02\xa6\xea;\xaf6\xbf\xd2\xea\xdb]tQ\xc2I\xf3z\xf5\xea\xeeh\xfbj\xef\xbfo\xe6\xad\xbc\xe1\xc1\xc0'
+2025-11-02 23:06:19,034 - httpcore.http2 - DEBUG - send_request_headers.complete
+2025-11-02 23:06:19,034 - httpcore.http2 - DEBUG - send_request_body.started request=<Request [b'DELETE']> stream_id=3
+2025-11-02 23:06:19,034 - httpcore.http2 - DEBUG - send_request_body.complete
+2025-11-02 23:06:19,034 - httpcore.http2 - DEBUG - receive_response_headers.started request=<Request [b'DELETE']> stream_id=3
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoding b"\x88\xd0\xcf\xce\xcd\x7f\r\x8f}\xf7\x9c\x94\x0c\xbe\xcc\x8c\x88/F\x15\xafk\xc7\xcc\xcb\xca\xc9\xc8\xc7\xc6\xc5\x7f\x05\x9a\x00_\x1bN?\x1a\xcd\xcaB,\xec\xa5\x1a\xcf\xb8G\x96\x19^\x14\xb2>'\x1dn_\xc4\xc3\x7f\x03\x0218\xc1"
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoded 8, consumed 1 bytes
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoded (b':status', b'200'), consumed 1
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoded 80, consumed 1 bytes
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoded (b'date', b'Sun, 02 Nov 2025 22:06:19 GMT'), consumed 1
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoded 79, consumed 1 bytes
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoded (b'content-type', b'application/json; charset=utf-8'), consumed 1
+2025-11-02 23:06:19,127 - hpack.hpack - DEBUG - Decoded 78, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'server', b'cloudflare'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 77, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'content-range', <memory at 0x169cd6740>), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 76, consumed 2 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 15, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'cf-ray', b'9986f0393d3218b1-CPH'), total consumed 18 bytes, indexed True
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 76, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'cf-cache-status', b'DYNAMIC'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 75, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'content-encoding', b'gzip'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 74, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 73, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'vary', b'Accept-Encoding'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 72, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'content-profile', b'public'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 71, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'preference-applied', b'return=representation'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 70, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'sb-gateway-version', <memory at 0x169cd6680>), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 69, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'sb-project-ref', b'dqribozyjcgdxaeafhbu'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 68, consumed 2 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 26, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'sb-request-id', b'019a469b-5fcc-7fea-96c8-ae82fd92675f'), total consumed 29 bytes, indexed True
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 68, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'x-content-type-options', b'nosniff'), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 67, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'x-envoy-attempt-count', <memory at 0x169cd68c0>), consumed 1
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 66, consumed 2 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 2, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'x-envoy-upstream-service-time', <memory at 0x169cd6c80>), total consumed 5 bytes, indexed True
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded 65, consumed 1 bytes
+2025-11-02 23:06:19,128 - hpack.hpack - DEBUG - Decoded (b'alt-svc', b'h3=":443"; ma=86400'), consumed 1
+2025-11-02 23:06:19,128 - httpcore.http2 - DEBUG - receive_response_headers.complete return_value=(200, [(b'date', b'Sun, 02 Nov 2025 22:06:19 GMT'), (b'content-type', b'application/json; charset=utf-8'), (b'server', b'cloudflare'), (b'content-range', b'*/*'), (b'cf-ray', b'9986f0393d3218b1-CPH'), (b'cf-cache-status', b'DYNAMIC'), (b'content-encoding', b'gzip'), (b'strict-transport-security', b'max-age=31536000; includeSubDomains; preload'), (b'vary', b'Accept-Encoding'), (b'content-profile', b'public'), (b'preference-applied', b'return=representation'), (b'sb-gateway-version', b'1'), (b'sb-project-ref', b'dqribozyjcgdxaeafhbu'), (b'sb-request-id', b'019a469b-5fcc-7fea-96c8-ae82fd92675f'), (b'x-content-type-options', b'nosniff'), (b'x-envoy-attempt-count', b'1'), (b'x-envoy-upstream-service-time', b'18'), (b'alt-svc', b'h3=":443"; ma=86400')])
+2025-11-02 23:06:19,129 - httpx - INFO - HTTP Request: DELETE https://dqribozyjcgdxaeafhbu.supabase.co/rest/v1/documents?id=neq.00000000-0000-0000-0000-000000000000 "HTTP/2 200 OK"
+2025-11-02 23:06:19,129 - httpcore.http2 - DEBUG - receive_response_body.started request=<Request [b'DELETE']> stream_id=3
+2025-11-02 23:06:19,129 - httpcore.http2 - DEBUG - receive_response_body.complete
+2025-11-02 23:06:19,129 - httpcore.http2 - DEBUG - response_closed.started stream_id=3
+2025-11-02 23:06:19,129 - httpcore.http2 - DEBUG - response_closed.complete
+2025-11-02 23:06:19,129 - ingestion.ingest - INFO - Cleaned Supabase database
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO - ================================================================================
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO - STARTING INGESTION: 42 document files found
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO - ================================================================================
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   1. 34860 Advanced acoustics.pdf (7.14 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   2. Efficient_low-frequency_room_acoustic_modelling.pdf (3.34 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   3. Acoustical analysis and design of horn type loudspeakers.pdf (3.04 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   4. Design front loaded exponential horn.pdf (0.25 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   5. Horn Speaker Design , Horn Loudspeaker Design , Horn Design -- Bjorn Kolbrek.pdf (1.56 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   6. Introduction-horn-theory.pdf (1.64 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   7. 3c7686147c60d0a1a796f61e8802e622f82e.pdf (1.27 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   8. Estimation valeurs optimales modèle haut-parleur.pdf (0.57 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   9. ICTCA2019_proceedings_DGN_v2.pdf (0.58 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   10. Reduction_of_Bass-Reflex_Port_Nonlinearities_by_Optimizing_the_Port_Geometry__doc.pdf (2.20 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   11. Viscothermal_wave_propagation_including_acousto-elastic_interaction.pdf (2.17 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   12. model_viscothermal_losses.pdf (5.90 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   13. validity_of_numerical_model_for_viscothermal.pdf (2.96 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   14. absorption propertie of polymer.pdf (17.13 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   15. rayonnement_acoustique_d'un_haut_parleur_monté_sur_une_enceinte_parallélépipédique.pdf (20.00 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   16. soundbox proto.pdf (1.64 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   17. AN_ELECTROACOUSTIC_ANALYSIS_OF_TRANSMISSION_LINE_LOUDSPEAKERS.pdf (2.13 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   18. Acoustics - L. Beranek.pdf (40.12 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   19. High performance loudspeakers _ optimising high fidelity -- Martin Colloms.pdf (13.71 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   20. LeachBOOK V3.pdf (8.54 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   21. 1-Schmilovitz_THD.pdf (0.12 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   22. 10-T.Ritter_ModellingViscoElasticity.pdf (0.54 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   23. 2-ICA_2022___quantitative_comparison_of_loudspeaker_models.pdf (1.30 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   24. 3-Klippel_tutorial_2006.pdf (1.61 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   25. 34871-LecturePlan-J2025_v1.pdf (0.12 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   26. 4-Numerical_Recipes_Chapter16.pdf (0.31 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   27. 5-Thorborg_JAES_2011_LossyInductance.pdf (1.60 MB)
+2025-11-02 23:06:19,148 - ingestion.ingest - INFO -   28. 6-Vanderkooy_Eddycurrents_89.pdf (0.91 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   29. 7-Risbo_Force Factor Modulation_2016.pdf (0.67 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   30. 8-Knudsen_CreepModels.pdf (1.04 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   31. 9-F.Agerkvist_TimeVaryingCompliance.pdf (0.58 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   32. Accuracy and stability of numerical algorithms - Ch1.pdf (3.51 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   33. BEM_VTAL.pdf (5.89 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   34. Finite Element and Boundary Methods in Structural Acoustics and Vibration_24_12_30_14_05_23.pdf (49.13 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   35. VCH_JASA2013.pdf (0.34 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   36. Creation_of_dynamic_sound_zones_with_adaptive_filters.pdf (3.26 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   37. DISTRIBUTED_PRESSURE_MATCHING_FOR_PERSONAL_SOUND ZONE_CONTROL_USING_DIFFUSION_ADAPTATION.pdf (1.47 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   38. Low_frequency_directivity_control.pdf (29.25 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   39. Sound_zone_generation_with_constraints_and_conjugat_gradien_method.pdf (0.76 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   40. Time_domain_acoustic_contrast_control_implementation_of_sound_zones_for_low-frequency_input_signals.pdf (0.15 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   41. Ultra‐Wideband - 2006 - Allen - Beamforming.pdf (0.44 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO -   42. Book-Machine-Learning 3rd ed.pdf (21.85 MB)
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - ================================================================================
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - 
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - ================================================================================
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - PROCESSING FILE 1/42
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - File: 34860 Advanced acoustics.pdf
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - Path: documents/Acoustique/34860 Advanced acoustics.pdf
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - ================================================================================
+2025-11-02 23:06:19,149 - ingestion.ingest - INFO - Step 1/5: Reading and converting document...
+2025-11-02 23:06:19,909 - ingestion.ingest - INFO - Converting .pdf file using Docling with formula & code enrichment: 34860 Advanced acoustics.pdf
+2025-11-02 23:06:19,909 - ingestion.ingest - INFO - File path: documents/Acoustique/34860 Advanced acoustics.pdf
+2025-11-02 23:06:19,909 - ingestion.ingest - INFO - File size: 7.14 MB
+2025-11-02 23:06:19,921 - ingestion.ingest - INFO - MPS (Mac GPU) acceleration is available and will be used
+2025-11-02 23:06:19,922 - ingestion.ingest - INFO - Initializing document converter...
+2025-11-02 23:06:19,924 - ingestion.ingest - INFO - Starting document conversion (this may take several minutes for large PDFs with formulas)...
+2025-11-02 23:06:19,926 - docling.datamodel.document - INFO - detected formats: [<InputFormat.PDF: 'pdf'>]
+2025-11-02 23:06:19,965 - docling.document_converter - INFO - Going to convert document batch...
+2025-11-02 23:06:19,965 - docling.document_converter - INFO - Initializing pipeline for StandardPdfPipeline with options hash dfe0d7df9c99eeafb8b422291c712d26
+2025-11-02 23:06:19,971 - docling.models.factories.base_factory - INFO - Loading plugin 'docling_defaults'
+2025-11-02 23:06:19,971 - docling.models.factories - INFO - Registered picture descriptions: ['vlm', 'api']
+2025-11-02 23:06:19,976 - docling.models.factories.base_factory - INFO - Loading plugin 'docling_defaults'
+2025-11-02 23:06:19,978 - docling.models.factories - INFO - Registered ocr engines: ['easyocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+2025-11-02 23:06:20,060 - docling.utils.accelerator_utils - INFO - Accelerator device: 'mps'
+2025-11-02 23:06:21,932 - docling.utils.accelerator_utils - INFO - Accelerator device: 'mps'
+2025-11-02 23:06:22,048 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "GET /api/models/ds4sd/docling-layout-heron/revision/main HTTP/1.1" 307 97
+2025-11-02 23:06:22,160 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "GET /api/models/docling-project/docling-layout-heron/revision/main HTTP/1.1" 200 912
+2025-11-02 23:06:22,566 - docling_ibm_models.layoutmodel.layout_predictor - DEBUG - LayoutPredictor settings: {'model_name': 'RTDetrV2ForObjectDetection', 'safe_tensors_file': '/Users/eliotcolas/.cache/huggingface/hub/models--ds4sd--docling-layout-heron/snapshots/bdb7099d742220552d703932cc0ce0a26a7a8da8/model.safetensors', 'device': 'mps', 'num_threads': 4, 'image_size': {'height': 640, 'width': 640}, 'threshold': 0.3}
+2025-11-02 23:06:22,679 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "GET /api/models/ds4sd/docling-models/revision/v2.3.0 HTTP/1.1" 307 93
+2025-11-02 23:06:22,813 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "GET /api/models/docling-project/docling-models/revision/v2.3.0 HTTP/1.1" 200 1110
+2025-11-02 23:06:22,819 - docling.utils.accelerator_utils - INFO - Accelerator device: 'mps'
+2025-11-02 23:06:23,038 - docling.utils.accelerator_utils - INFO - Removing MPS from available devices because it is not in supported_devices=[<AcceleratorDevice.CPU: 'cpu'>, <AcceleratorDevice.CUDA: 'cuda'>]
+2025-11-02 23:06:23,038 - docling.utils.accelerator_utils - INFO - Accelerator device: 'cpu'
+2025-11-02 23:06:23,170 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "GET /api/models/ds4sd/CodeFormulaV2/revision/main HTTP/1.1" 307 90
+2025-11-02 23:06:23,289 - urllib3.connectionpool - DEBUG - https://huggingface.co:443 "GET /api/models/docling-project/CodeFormulaV2/revision/main HTTP/1.1" 200 2335
+2025-11-02 23:06:23,859 - docling.pipeline.base_pipeline - INFO - Processing document 34860 Advanced acoustics.pdf
+2025-11-02 23:06:26,548 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 4/302 time=44700.485
+2025-11-02 23:06:31,063 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 8/302 time=44705.000
+2025-11-02 23:06:35,952 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 12/302 time=44709.889
+2025-11-02 23:06:37,991 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 16/302 time=44711.928
+2025-11-02 23:06:39,418 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 20/302 time=44713.354
+2025-11-02 23:06:40,583 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 24/302 time=44714.520
+2025-11-02 23:06:41,492 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 28/302 time=44715.429
+2025-11-02 23:06:42,383 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 32/302 time=44716.320
+2025-11-02 23:06:43,235 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 36/302 time=44717.172
+2025-11-02 23:06:44,088 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 40/302 time=44718.025
+2025-11-02 23:06:45,488 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 44/302 time=44719.425
+2025-11-02 23:06:47,632 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 48/302 time=44721.568
+2025-11-02 23:06:49,070 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 52/302 time=44723.006
+2025-11-02 23:06:50,162 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 56/302 time=44724.099
+2025-11-02 23:06:52,627 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 60/302 time=44726.564
+2025-11-02 23:06:53,537 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 64/302 time=44727.473
+2025-11-02 23:06:54,382 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 68/302 time=44728.319
+2025-11-02 23:06:55,513 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 72/302 time=44729.449
+2025-11-02 23:06:56,939 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 76/302 time=44730.875
+2025-11-02 23:06:58,426 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 80/302 time=44732.362
+2025-11-02 23:06:59,893 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 84/302 time=44733.829
+2025-11-02 23:07:01,350 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 88/302 time=44735.286
+2025-11-02 23:07:02,225 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 92/302 time=44736.162
+2025-11-02 23:07:03,108 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 96/302 time=44737.045
+2025-11-02 23:07:03,985 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 100/302 time=44737.921
+2025-11-02 23:07:04,851 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 104/302 time=44738.788
+2025-11-02 23:07:05,730 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 108/302 time=44739.666
+2025-11-02 23:07:06,614 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 112/302 time=44740.550
+2025-11-02 23:07:07,439 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 116/302 time=44741.375
+2025-11-02 23:07:08,602 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 120/302 time=44742.539
+2025-11-02 23:07:09,810 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 124/302 time=44743.747
+2025-11-02 23:07:10,705 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 128/302 time=44744.642
+2025-11-02 23:07:12,299 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 132/302 time=44746.236
+2025-11-02 23:07:13,231 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 136/302 time=44747.167
+2025-11-02 23:07:14,206 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 140/302 time=44748.142
+2025-11-02 23:07:15,065 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 144/302 time=44749.001
+2025-11-02 23:07:16,544 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 148/302 time=44750.480
+2025-11-02 23:07:17,434 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 152/302 time=44751.370
+2025-11-02 23:07:18,308 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 156/302 time=44752.245
+2025-11-02 23:07:19,674 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 160/302 time=44753.610
+2025-11-02 23:07:20,777 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 164/302 time=44754.713
+2025-11-02 23:07:21,630 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 168/302 time=44755.566
+2025-11-02 23:07:23,108 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 172/302 time=44757.044
+2025-11-02 23:07:23,961 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 176/302 time=44757.897
+2025-11-02 23:07:24,855 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 180/302 time=44758.791
+2025-11-02 23:07:25,746 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 184/302 time=44759.682
+2025-11-02 23:07:26,651 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 188/302 time=44760.587
+2025-11-02 23:07:27,542 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 192/302 time=44761.478
+2025-11-02 23:07:28,513 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 196/302 time=44762.449
+2025-11-02 23:07:29,436 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 200/302 time=44763.372
+2025-11-02 23:07:30,598 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 204/302 time=44764.534
+2025-11-02 23:07:31,518 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 208/302 time=44765.454
+2025-11-02 23:07:32,604 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 212/302 time=44766.540
+2025-11-02 23:07:33,515 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 216/302 time=44767.451
+2025-11-02 23:07:34,671 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 220/302 time=44768.607
+2025-11-02 23:07:35,553 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 224/302 time=44769.489
+2025-11-02 23:07:36,725 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 228/302 time=44770.661
+2025-11-02 23:07:37,600 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 232/302 time=44771.536
+2025-11-02 23:07:38,904 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 236/302 time=44772.840
+2025-11-02 23:07:40,022 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 240/302 time=44773.958
+2025-11-02 23:07:40,895 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 244/302 time=44774.831
+2025-11-02 23:07:41,742 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 248/302 time=44775.678
+2025-11-02 23:07:42,609 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 252/302 time=44776.545
+2025-11-02 23:07:43,897 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 256/302 time=44777.833
+2025-11-02 23:07:45,236 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 260/302 time=44779.172
+2025-11-02 23:07:46,387 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 264/302 time=44780.323
+2025-11-02 23:07:47,252 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 268/302 time=44781.188
+2025-11-02 23:07:49,386 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 272/302 time=44783.322
+2025-11-02 23:07:50,566 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 276/302 time=44784.502
+2025-11-02 23:07:51,720 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 280/302 time=44785.656
+2025-11-02 23:07:52,646 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 284/302 time=44786.582
+2025-11-02 23:07:53,567 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 288/302 time=44787.503
+2025-11-02 23:07:54,354 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 292/302 time=44788.290
+2025-11-02 23:07:55,437 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 296/302 time=44789.373
+2025-11-02 23:08:12,453 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 300/302 time=44806.389
+2025-11-02 23:08:13,509 - docling.pipeline.base_pipeline - DEBUG - Finished converting pages 302/302 time=44807.444

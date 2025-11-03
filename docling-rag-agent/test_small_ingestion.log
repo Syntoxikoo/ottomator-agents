@@ -1,0 +1,56 @@
+2025-11-03 11:05:09,175 - ingestion.chunker - INFO - Initializing tokenizer: sentence-transformers/all-MiniLM-L6-v2
+2025-11-03 11:05:09,519 - ingestion.chunker - INFO - HybridChunker initialized (max_tokens=512)
+2025-11-03 11:05:09,520 - __main__ - INFO - Testing ingestion with: documents/Non-linear-electroacoustics/34871-LecturePlan-J2025_v1.pdf
+2025-11-03 11:05:09,520 - __main__ - INFO - Configuration: chunk_size=1000, overlap=200
+2025-11-03 11:05:09,520 - ingestion.ingest - INFO - Step 1/5: Reading and converting document...
+2025-11-03 11:05:11,304 - ingestion.ingest - INFO - Converting .pdf file using Docling with formula & code enrichment: 34871-LecturePlan-J2025_v1.pdf
+2025-11-03 11:05:11,304 - ingestion.ingest - INFO - File path: documents/Non-linear-electroacoustics/34871-LecturePlan-J2025_v1.pdf
+2025-11-03 11:05:11,304 - ingestion.ingest - INFO - File size: 0.12 MB
+2025-11-03 11:05:11,326 - ingestion.ingest - INFO - MPS (Mac GPU) acceleration is available and will be used
+2025-11-03 11:05:11,326 - ingestion.ingest - INFO - Initializing document converter...
+2025-11-03 11:05:11,328 - ingestion.ingest - INFO - Starting document conversion (this may take several minutes for large PDFs with formulas)...
+2025-11-03 11:05:11,330 - docling.datamodel.document - INFO - detected formats: [<InputFormat.PDF: 'pdf'>]
+2025-11-03 11:05:11,393 - docling.document_converter - INFO - Going to convert document batch...
+2025-11-03 11:05:11,393 - docling.document_converter - INFO - Initializing pipeline for StandardPdfPipeline with options hash dfe0d7df9c99eeafb8b422291c712d26
+2025-11-03 11:05:11,401 - docling.models.factories.base_factory - INFO - Loading plugin 'docling_defaults'
+2025-11-03 11:05:11,403 - docling.models.factories - INFO - Registered picture descriptions: ['vlm', 'api']
+2025-11-03 11:05:11,411 - docling.models.factories.base_factory - INFO - Loading plugin 'docling_defaults'
+2025-11-03 11:05:11,419 - docling.models.factories - INFO - Registered ocr engines: ['easyocr', 'ocrmac', 'rapidocr', 'tesserocr', 'tesseract']
+2025-11-03 11:05:11,761 - docling.utils.accelerator_utils - INFO - Accelerator device: 'mps'
+2025-11-03 11:05:14,824 - docling.utils.accelerator_utils - INFO - Accelerator device: 'mps'
+2025-11-03 11:05:17,650 - docling.utils.accelerator_utils - INFO - Accelerator device: 'mps'
+2025-11-03 11:05:18,226 - docling.utils.accelerator_utils - INFO - Removing MPS from available devices because it is not in supported_devices=[<AcceleratorDevice.CPU: 'cpu'>, <AcceleratorDevice.CUDA: 'cuda'>]
+2025-11-03 11:05:18,227 - docling.utils.accelerator_utils - INFO - Accelerator device: 'cpu'
+2025-11-03 11:05:20,245 - docling.pipeline.base_pipeline - INFO - Processing document 34871-LecturePlan-J2025_v1.pdf
+2025-11-03 11:05:22,576 - docling.document_converter - INFO - Finished converting document 34871-LecturePlan-J2025_v1.pdf in 11.25 sec.
+2025-11-03 11:05:22,576 - ingestion.ingest - INFO - Conversion completed in 11.2 seconds (0.2 minutes)
+2025-11-03 11:05:22,576 - ingestion.ingest - INFO - Exporting to markdown...
+2025-11-03 11:05:22,584 - ingestion.ingest - INFO - Successfully converted 34871-LecturePlan-J2025_v1.pdf to markdown with formulas and code
+2025-11-03 11:05:22,584 - ingestion.ingest - INFO - Markdown content size: 13593 characters
+2025-11-03 11:05:22,654 - ingestion.ingest - INFO - Document title: 34871-LecturePlan-J2025_v1
+2025-11-03 11:05:22,654 - ingestion.ingest - INFO - Content length: 13593 characters
+2025-11-03 11:05:22,654 - ingestion.ingest - INFO - Step 2/5: Chunking document...
+2025-11-03 11:05:22,712 - ingestion.chunker - INFO - Created 8 chunks using HybridChunker
+2025-11-03 11:05:22,712 - ingestion.ingest - INFO - ✓ Created 8 chunks
+2025-11-03 11:05:22,712 - ingestion.ingest - INFO - Step 3/5: Generating embeddings...
+2025-11-03 11:05:22,712 - ingestion.ingest - INFO - About to generate embeddings for 8 chunks...
+2025-11-03 11:05:22,712 - ingestion.embedder - INFO - Generating embeddings for 8 chunks
+2025-11-03 11:05:24,138 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2025-11-03 11:05:24,149 - ingestion.embedder - INFO - Processed batch 1/1
+2025-11-03 11:05:24,150 - ingestion.embedder - INFO - Generated embeddings for 8 chunks
+2025-11-03 11:05:24,150 - ingestion.ingest - INFO - ✓ Generated embeddings for 8 chunks
+2025-11-03 11:05:24,150 - ingestion.ingest - INFO - Step 4/5: Saving to database...
+2025-11-03 11:05:24,178 - utils.db_utils - INFO - Supabase client initialized for https://dqribozyjcgdxaeafhbu.supabase.co
+2025-11-03 11:05:25,030 - httpx - INFO - HTTP Request: POST https://dqribozyjcgdxaeafhbu.supabase.co/rest/v1/documents "HTTP/2 201 Created"
+2025-11-03 11:05:25,407 - httpx - INFO - HTTP Request: POST https://dqribozyjcgdxaeafhbu.supabase.co/rest/v1/chunks?columns=%22embedding%22%2C%22document_id%22%2C%22token_count%22%2C%22metadata%22%2C%22content%22%2C%22chunk_index%22 "HTTP/2 201 Created"
+2025-11-03 11:05:25,439 - ingestion.ingest - INFO - ✓ Saved document to database with ID: 70763aa4-64ce-4450-953e-adca1b3dd5a2
+2025-11-03 11:05:25,439 - ingestion.ingest - INFO - Step 5/5: Complete!
+2025-11-03 11:05:25,439 - __main__ - INFO - 
+================================================================================
+2025-11-03 11:05:25,440 - __main__ - INFO - TEST COMPLETE
+2025-11-03 11:05:25,440 - __main__ - INFO - ================================================================================
+2025-11-03 11:05:25,440 - __main__ - INFO - ✅ SUCCESS: 34871-LecturePlan-J2025_v1
+2025-11-03 11:05:25,440 - __main__ - INFO -    Document ID: 70763aa4-64ce-4450-953e-adca1b3dd5a2
+2025-11-03 11:05:25,440 - __main__ - INFO -    Chunks created: 8
+2025-11-03 11:05:25,440 - __main__ - INFO -    Processing time: 15.9s
+2025-11-03 11:05:25,440 - __main__ - INFO - ================================================================================

@@ -1,5 +1,6 @@
 """
 Database utilities for PostgreSQL connection and operations.
+Updated to use Supabase REST API for better compatibility.
 """
 
 import os
@@ -11,8 +12,7 @@ from contextlib import asynccontextmanager
 from uuid import UUID
 import logging
 
-import asyncpg
-from asyncpg.pool import Pool
+from supabase import create_client, Client
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -22,48 +22,48 @@ logger = logging.getLogger(__name__)
 
 
 class DatabasePool:
-    """Manages PostgreSQL connection pool."""
-    
-    def __init__(self, database_url: Optional[str] = None):
+    """Manages Supabase client connection."""
+
+    def __init__(self, use_rest_api: bool = True):
         """
         Initialize database pool.
-        
+
         Args:
-            database_url: PostgreSQL connection URL
+            use_rest_api: Use Supabase REST API instead of direct PostgreSQL (default: True)
         """
-        self.database_url = database_url or os.getenv("DATABASE_URL")
-        if not self.database_url:
-            raise ValueError("DATABASE_URL environment variable not set")
-        
-        self.pool: Optional[Pool] = None
-    
-    async def initialize(self):
-        """Create connection pool."""
-        if not self.pool:
-            self.pool = await asyncpg.create_pool(
-                self.database_url,
-                min_size=5,
-                max_size=20,
-                max_inactive_connection_lifetime=300,
-                command_timeout=60
+        self.use_rest_api = use_rest_api
+        self.client: Optional[Client] = None
+
+        # Get Supabase credentials
+        self.supabase_url = os.getenv("SUPABASE_URL")
+        self.supabase_key = os.getenv("SUPABASE_SERVICE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+
+        if not self.supabase_url or not self.supabase_key:
+            raise ValueError(
+                "SUPABASE_URL and SUPABASE_SERVICE_KEY (or SUPABASE_ANON_KEY) "
+                "environment variables must be set"
             )
-            logger.info("Database connection pool initialized")
-    
+
+    async def initialize(self):
+        """Create Supabase client."""
+        if not self.client:
+            self.client = create_client(self.supabase_url, self.supabase_key)
+            logger.info(f"Supabase client initialized for {self.supabase_url}")
+
     async def close(self):
-        """Close connection pool."""
-        if self.pool:
-            await self.pool.close()
-            self.pool = None
-            logger.info("Database connection pool closed")
-    
+        """Close client connection."""
+        if self.client:
+            # Supabase client doesn't need explicit closing
+            self.client = None
+            logger.info("Supabase client closed")
+
     @asynccontextmanager
     async def acquire(self):
-        """Acquire a connection from the pool."""
-        if not self.pool:
+        """Acquire the Supabase client."""
+        if not self.client:
             await self.initialize()
-        
-        async with self.pool.acquire() as connection:
-            yield connection
+
+        yield self.client
 
 
 # Global database pool instance
@@ -79,14 +79,15 @@ async def close_database():
     """Close database connection pool."""
     await db_pool.close()
 
+
 # Document Management Functions
 async def get_document(document_id: str) -> Optional[Dict[str, Any]]:
     """
     Get document by ID.
-    
+
     Args:
         document_id: Document UUID
-    
+
     Returns:
         Document data or None if not found
     """
@@ -104,9 +105,9 @@ async def get_document(document_id: str) -> Optional[Dict[str, Any]]:
             FROM documents
             WHERE id = $1::uuid
             """,
-            document_id
+            document_id,
         )
-        
+
         if result:
             return {
                 "id": result["id"],
@@ -115,25 +116,23 @@ async def get_document(document_id: str) -> Optional[Dict[str, Any]]:
                 "content": result["content"],
                 "metadata": json.loads(result["metadata"]),
                 "created_at": result["created_at"].isoformat(),
-                "updated_at": result["updated_at"].isoformat()
+                "updated_at": result["updated_at"].isoformat(),
             }
-        
+
         return None
 
 
 async def list_documents(
-    limit: int = 100,
-    offset: int = 0,
-    metadata_filter: Optional[Dict[str, Any]] = None
+    limit: int = 100, offset: int = 0, metadata_filter: Optional[Dict[str, Any]] = None
 ) -> List[Dict[str, Any]]:
     """
     List documents with optional filtering.
-    
+
     Args:
         limit: Maximum number of documents to return
         offset: Number of documents to skip
         metadata_filter: Optional metadata filter
-    
+
     Returns:
         List of documents
     """
@@ -150,27 +149,30 @@ async def list_documents(
             FROM documents d
             LEFT JOIN chunks c ON d.id = c.document_id
         """
-        
+
         params = []
         conditions = []
-        
+
         if metadata_filter:
             conditions.append(f"d.metadata @> ${len(params) + 1}::jsonb")
             params.append(json.dumps(metadata_filter))
-        
+
         if conditions:
             query += " WHERE " + " AND ".join(conditions)
-        
+
         query += """
             GROUP BY d.id, d.title, d.source, d.metadata, d.created_at, d.updated_at
             ORDER BY d.created_at DESC
             LIMIT $%d OFFSET $%d
-        """ % (len(params) + 1, len(params) + 2)
-        
+        """ % (
+            len(params) + 1,
+            len(params) + 2,
+        )
+
         params.extend([limit, offset])
-        
+
         results = await conn.fetch(query, *params)
-        
+
         return [
             {
                 "id": row["id"],
@@ -179,20 +181,21 @@ async def list_documents(
                 "metadata": json.loads(row["metadata"]),
                 "created_at": row["created_at"].isoformat(),
                 "updated_at": row["updated_at"].isoformat(),
-                "chunk_count": row["chunk_count"]
+                "chunk_count": row["chunk_count"],
             }
             for row in results
         ]
+
 
 # Utility Functions
 async def execute_query(query: str, *params) -> List[Dict[str, Any]]:
     """
     Execute a custom query.
-    
+
     Args:
         query: SQL query
         *params: Query parameters
-    
+
     Returns:
         Query results
     """
@@ -204,7 +207,7 @@ async def execute_query(query: str, *params) -> List[Dict[str, Any]]:
 async def test_connection() -> bool:
     """
     Test database connection.
-    
+
     Returns:
         True if connection successful
     """
